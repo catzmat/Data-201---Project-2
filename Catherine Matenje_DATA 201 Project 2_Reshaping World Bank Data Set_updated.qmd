@@ -1,0 +1,129 @@
+---
+title: "DATA 201 Project 2_Reshaping World Bank Data Set"
+author: "Catherine Z Matenje"
+format: docx
+editor: visual
+execute:
+  warning: false
+  message: false
+---
+
+# Introduction
+
+For DATA 201 Project 2, I selected World Bank World Development Indicators data to predict life expectancy at birth across countries and economies in 2022.
+
+The original dataset was downloaded in long format, with separate rows for each indicator within a country. I am using R to reshape the dataset into wide format, so that each country has one row and each indicator has its own column.
+
+The reshaped dataset will be exported as a CSV for further data cleaning and analysis in Google Colab using Python.
+
+# Load Packages
+
+```{r}
+
+# Load tidyverse
+library(tidyverse)
+
+```
+
+# Import Dataset
+
+```{r}
+# Importing the original World Bank CSV dataset
+life_data <- read_csv(
+  "WorldBank_LifeExpectancy_2022.csv",
+  na = c("", "NA", "..")
+) # telling R which values to consider missing data based on world bank data bank
+
+# viewing first few rows
+
+head(life_data)
+  
+```
+
+# Explore the Original Dataset
+
+```{r}
+# Checking the number of rows and columns
+dim(life_data) #
+
+# Checking variable names
+names(life_data)
+
+# Checking overview of variable types 
+glimpse(life_data)
+```
+
+# Reshape the Dataset
+
+The data set has 1307 rows and 5 columns. It is currently in long format. There are multiple rows for each country because each indicator/variable is listed in a separate row.
+
+I will use pivot_wider() to reshape the data so that each country has one observation./row and the indicators become separate columns
+
+```{r}
+# Reshaping the World Bank dataset from long to wide format
+life_wide <- life_data |>
+  filter(!is.na(`Country Code`)) |>
+  select(
+    `Country Name`,
+    `Country Code`,
+    `Series Name`,
+    `2022 [YR2022]`
+  ) |>
+  pivot_wider(
+    names_from = `Series Name`,
+    values_from = `2022 [YR2022]`
+  )
+
+# Viewing the reshaped dataset
+head(life_wide)
+
+# Checking the dimensions after reshaping
+dim(life_wide)
+
+view(life_wide)
+```
+
+The data set now have 217 rows representing countries and 8 columns, 6 of which are the indicators/variables
+
+# Rename Variables
+
+```{r}
+# Renaming variables to make them easier to use 
+life_wide <- life_wide |>
+  rename(
+    country = `Country Name`,
+    country_code = `Country Code`,
+    life_expectancy = `Life expectancy at birth, total (years)`,
+    fertility_rate = `Fertility rate, total (births per woman)`,
+    age_65_plus = `Population ages 65 and above (% of total population)`,
+    electricity_access = `Access to electricity (% of population)`,
+    rural_population = `Rural population (% of total population)`,
+    young_dependency_ratio = `Age dependency ratio, young (% of working-age population)`
+  )
+
+# Checking the updated column names
+names(life_wide)
+```
+
+# Confirming reshaped data and renamed variables
+
+```{r}
+# Checking the dimensions of the reshaped dataset
+dim(life_wide)
+
+# Viewing the first six observations
+head(life_wide)
+
+# Checking the variable types
+glimpse(life_wide)
+```
+
+# Exporting Reshaped Data
+
+```{r}
+# Exporting the wide-format dataset as a CSV
+write_csv(
+  life_wide,
+  "WorldBank_LifeExpectancy_2022_Wide.csv"
+)
+```
